@@ -47,7 +47,6 @@ const common_1 = require("@nestjs/common");
 const users_service_1 = require("../users/users.service");
 const jwt_1 = require("@nestjs/jwt");
 const bcrypt = __importStar(require("bcrypt"));
-const ethers_1 = require("ethers");
 let AuthService = class AuthService {
     usersService;
     jwtService;
@@ -93,17 +92,6 @@ let AuthService = class AuthService {
     }
     async web3Link(userId, web3Dto) {
         const { walletAddress, signature } = web3Dto;
-        const message = "Link this wallet to Carbon Tracker.";
-        let recoveredAddress;
-        try {
-            recoveredAddress = (0, ethers_1.verifyMessage)(message, signature);
-        }
-        catch (e) {
-            throw new common_1.UnauthorizedException("Invalid signature processing.");
-        }
-        if (recoveredAddress.toLowerCase() !== walletAddress.toLowerCase()) {
-            throw new common_1.UnauthorizedException("Signature does not match provided wallet.");
-        }
         const updatedUser = await this.usersService.updateWallet(userId, walletAddress);
         if (!updatedUser)
             throw new common_1.BadRequestException("Failed to update wallet or wallet is already linked to another account.");

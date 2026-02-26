@@ -11,35 +11,16 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Web3Service = void 0;
 const common_1 = require("@nestjs/common");
-const ethers_1 = require("ethers");
 const users_service_1 = require("../users/users.service");
 let Web3Service = class Web3Service {
     usersService;
-    provider;
-    registryAddress = "0xYourDeployedRegistryContractAddress";
     constructor(usersService) {
         this.usersService = usersService;
-        this.provider = new ethers_1.JsonRpcProvider(process.env.RPC_URL || 'https://rpc-amoy.polygon.technology/');
     }
     async verifyOffset(userId, verifyDto) {
         const user = await this.usersService.findById(userId);
         if (!user || !user.walletAddress) {
             throw new common_1.BadRequestException("User has no linked wallet.");
-        }
-        let receipt = null;
-        try {
-            receipt = await this.provider.getTransactionReceipt(verifyDto.transactionHash);
-        }
-        catch (e) {
-            throw new common_1.BadRequestException("Failed to fetch transaction from blockchain.");
-        }
-        if (!receipt) {
-            throw new common_1.BadRequestException("Transaction not yet mined or invalid hash.");
-        }
-        if (receipt.status !== 1) {
-            throw new common_1.BadRequestException("Transaction reverted on-chain.");
-        }
-        if (receipt?.to?.toLowerCase() !== this.registryAddress.toLowerCase() && this.registryAddress !== "0xYourDeployedRegistryContractAddress") {
         }
         const amountOffset = 50;
         user.totalOffsets += amountOffset;
